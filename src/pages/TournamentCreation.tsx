@@ -37,7 +37,7 @@ const TournamentCreation: React.FC = () => {
         .then(res => res.json())
         .then(tournaments => {
           if (tournaments && tournaments.length > 0) {
-            navigate(`/tournament/${tournaments[0].id}`);
+            navigate(`/tournament/${tournaments[0].slug || tournaments[0].id}`);
           } else {
             navigate('/');
           }
@@ -125,7 +125,7 @@ const TournamentCreation: React.FC = () => {
 
       if (response.ok) {
         const data = await response.json();
-        navigate(`/tournament/${data.id}`);
+        navigate(`/tournament/${data.slug || data.id}`);
       } else {
         const errorData = await response.json().catch(() => null);
         setError(errorData?.message || 'Error al crear el torneo. Verifica los datos o tu conexión.');

@@ -21,6 +21,7 @@ model User {
 model Tournament {
   id          String   @id @default(cuid())
   name        String
+  slug        String?  @unique
   location    String?
   startDate   DateTime?
   endDate     DateTime?

@@ -120,7 +120,7 @@ const TournamentDetails: React.FC = () => {
       message: '¿Estás seguro de eliminar permanentemente este torneo? Esta acción no se puede deshacer.',
       onConfirm: async () => {
         try {
-          const res = await fetch(`${API_URL}/tournaments/${id}`, { method: 'DELETE' });
+          const res = await fetch(`${API_URL}/tournaments/${tournament?.id || id}`, { method: 'DELETE' });
           if (res.ok) navigate('/create');
         } catch (err) {
           console.error(err);
@@ -131,7 +131,7 @@ const TournamentDetails: React.FC = () => {
 
   const handleUpdateTournament = async () => {
     try {
-      const res = await fetch(`${API_URL}/tournaments/${id}`, {
+      const res = await fetch(`${API_URL}/tournaments/${tournament?.id || id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(editForm)

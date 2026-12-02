@@ -7,6 +7,7 @@ import { API_URL } from '../config';
 
 interface Tournament {
   id: string;
+  slug?: string;
   name: string;
   sport: string;
   location: string;
@@ -98,7 +99,7 @@ const Home: React.FC = () => {
             gap: isMobile ? '1rem' : '2rem'
           }}>
             {tournaments.map(t => (
-              <Link key={t.id} to={`/tournament/${t.id}`} style={{ textDecoration: 'none' }}>
+              <Link key={t.id} to={`/tournament/${t.slug || t.id}`} style={{ textDecoration: 'none' }}>
                 <div className="glass-card fadeIn" style={{
                   padding: isMobile ? '1.5rem' : '2rem',
                   textAlign: 'left',

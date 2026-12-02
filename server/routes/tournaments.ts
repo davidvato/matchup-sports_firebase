@@ -1,6 +1,7 @@
 import express from 'express';
 import { PrismaClient } from '@prisma/client';
 import { authenticateJWT, requireEntityAccess, requireRole, AuthenticatedRequest } from '../middleware/auth';
+import { generateUniqueTournamentSlug } from '../utils/slug';
 
 const router = express.Router();
 const prisma = new PrismaClient();
@@ -37,11 +38,16 @@ router.get('/', async (req, res) => {
   }
 });
 
-// Tournaments: Get detail (Publicly accessible)
+// Tournaments: Get detail (Publicly accessible, supports slug or id)
 router.get('/:id', async (req, res) => {
   try {
-    const tournament = await prisma.tournament.findUnique({
-      where: { id: req.params.id },
+    const tournament = await prisma.tournament.findFirst({
+      where: {
+        OR: [
+          { slug: req.params.id },
+          { id: req.params.id }
+        ]
+      },
       include: {
         creator: { select: { id: true, username: true } },
         categories: {
@@ -129,6 +135,8 @@ router.post('/', authenticateJWT, async (req: AuthenticatedRequest, res) => {
   }
 
   try {
+    const slug = await generateUniqueTournamentSlug(prisma, name);
+
     const result = await prisma.$transaction(async (tx) => {
       // 1. Create Tournament
       const [sy, sm, sd] = startDate.split('-').map(Number);
@@ -137,6 +145,7 @@ router.post('/', authenticateJWT, async (req: AuthenticatedRequest, res) => {
       const tournament = await tx.tournament.create({
         data: {
           name,
+          slug,
           location,
           startDate: startDate ? new Date(sy, sm - 1, sd) : null,
           endDate: endDate ? new Date(ey, em - 1, ed) : null,

@@ -45,6 +45,7 @@ interface Bracket {
     tournamentId: string;
     tournament: {
       id?: string;
+      slug?: string;
       name: string;
       location?: string;
       startDate?: string;
@@ -336,7 +337,7 @@ const BracketDetails: React.FC = () => {
         try {
           const res = await fetch(`${API_URL}/brackets/${id}`, { method: 'DELETE' });
           if (res.ok) {
-            navigate(`/tournament/${bracket?.category.tournamentId}`);
+            navigate(`/tournament/${bracket?.category?.tournament?.slug || bracket?.category.tournamentId}`);
           }
         } catch (err) {
           console.error(err);
@@ -363,7 +364,7 @@ const BracketDetails: React.FC = () => {
       overflowX: 'auto'
     }}>
       <div style={{ minWidth: isMobile ? undefined : '1000px', maxWidth: '1400px', margin: '0 auto' }}>
-        <Link to={bracket ? `/tournament/${bracket.category.tournamentId}` : '/'} style={{ display: 'flex', alignItems: 'center', gap: '5px', color: 'rgba(255,255,255,0.5)', textDecoration: 'none', marginBottom: '1.5rem' }}>
+        <Link to={bracket ? `/tournament/${bracket.category.tournament?.slug || bracket.category.tournamentId}` : '/'} style={{ display: 'flex', alignItems: 'center', gap: '5px', color: 'rgba(255,255,255,0.5)', textDecoration: 'none', marginBottom: '1.5rem' }}>
           <ChevronLeft size={18} /> Volver al Torneo
         </Link>
 

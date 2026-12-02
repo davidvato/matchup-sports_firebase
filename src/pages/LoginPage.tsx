@@ -54,7 +54,7 @@ const LoginPage: React.FC = () => {
           if (res.ok) {
             const tournaments = await res.json();
             if (tournaments && tournaments.length > 0) {
-              navigate(`/tournament/${tournaments[0].id}`);
+              navigate(`/tournament/${tournaments[0].slug || tournaments[0].id}`);
             } else {
               navigate('/');
             }

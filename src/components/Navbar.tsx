@@ -25,7 +25,7 @@ const Navbar: React.FC = () => {
         .then(res => res.json())
         .then(data => {
           if (Array.isArray(data) && data.length > 0) {
-            setMyTournamentId(data[0].id);
+            setMyTournamentId(data[0].slug || data[0].id);
           } else {
             setMyTournamentId(null);
           }

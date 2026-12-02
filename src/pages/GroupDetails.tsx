@@ -78,6 +78,7 @@ interface Group {
     tournamentId: string;
     tournament: {
       id?: string;
+      slug?: string;
       name: string;
       location?: string;
       startDate?: string;
@@ -185,7 +186,7 @@ const GroupDetails: React.FC = () => {
       onConfirm: async () => {
         try {
           const res = await fetch(`${API_URL}/groups/${id}`, { method: 'DELETE' });
-          if (res.ok) navigate(`/tournament/${group?.category.tournamentId}`);
+          if (res.ok) navigate(`/tournament/${group?.category?.tournament?.slug || group?.category.tournamentId}`);
         } catch (err) {
           console.error(err);
         }
@@ -519,7 +520,7 @@ const GroupDetails: React.FC = () => {
       backgroundImage: 'linear-gradient(135deg, #0c0e14 0%, #1a1d23 100%)', color: 'white'
     }}>
       <div style={{ maxWidth: '1000px', margin: '0 auto' }}>
-        <Link to={group ? `/tournament/${group.category.tournamentId}` : '/'} style={{ display: 'flex', alignItems: 'center', gap: '5px', color: 'rgba(255,255,255,0.5)', textDecoration: 'none', marginBottom: '1.5rem' }}>
+        <Link to={group ? `/tournament/${group.category.tournament?.slug || group.category.tournamentId}` : '/'} style={{ display: 'flex', alignItems: 'center', gap: '5px', color: 'rgba(255,255,255,0.5)', textDecoration: 'none', marginBottom: '1.5rem' }}>
           <ChevronLeft size={18} /> Volver al Torneo
         </Link>
 
