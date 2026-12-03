@@ -471,7 +471,13 @@ const BracketDetails: React.FC = () => {
           overflowX: 'auto',
           WebkitOverflowScrolling: 'touch'
         }}>
-          {roundNumbers.map(rNum => (
+          {roundNumbers.map((rNum, rIdx) => {
+            const firstRoundCount = rounds[roundNumbers[0]]?.length || 4;
+            const bracketHeight = isMobile ? Math.max(400, firstRoundCount * 85) : Math.max(500, firstRoundCount * 105);
+            const halfGap = isMobile ? '1rem' : '2rem';
+            const sortedMatches = [...rounds[rNum]].sort((a, b) => a.matchIndex - b.matchIndex);
+
+            return (
             <div key={rNum} style={{ display: 'flex', flexDirection: 'column', gap: '2rem', flex: 1 }}>
               <h3 style={{ textAlign: 'center', opacity: 0.5, textTransform: 'uppercase', letterSpacing: '2px', fontSize: '0.9rem' }}>
                 {rNum === maxRound ? 'Final' : 
@@ -481,9 +487,55 @@ const BracketDetails: React.FC = () => {
                  rNum === maxRound - 4 ? 'Dieciseisavos' : 
                  `Ronda ${rNum}`}
               </h3>
-              <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-around', height: isMobile ? '400px' : '500px' }}>
-                {rounds[rNum].sort((a, b) => a.matchIndex - b.matchIndex).map(match => (
-                  <div key={match.id} className="glass-card fadeIn" style={{
+              <div style={{ display: 'flex', flexDirection: 'column', height: `${bracketHeight}px` }}>
+                {sortedMatches.map((match, mIdx) => {
+                  const lineColor = match.winnerId ? 'rgba(0, 242, 254, 0.55)' : 'rgba(255, 255, 255, 0.18)';
+                  const hasNextRound = rNum < maxRound;
+                  const hasPrevRound = rIdx > 0;
+                  const isEven = mIdx % 2 === 0;
+
+                  return (
+                  <div key={match.id} style={{ flex: 1, display: 'flex', alignItems: 'center', position: 'relative' }}>
+                    {/* Incoming line from previous round */}
+                    {hasPrevRound && (
+                      <div style={{
+                        position: 'absolute',
+                        right: '100%',
+                        top: '50%',
+                        width: halfGap,
+                        height: '2px',
+                        backgroundColor: (match.pairA || match.pairB) ? 'rgba(0, 242, 254, 0.35)' : 'rgba(255, 255, 255, 0.18)',
+                        transform: 'translateY(-50%)',
+                        pointerEvents: 'none'
+                      }} />
+                    )}
+
+                    {/* Outgoing horizontal line to next round or Ganador */}
+                    <div style={{
+                      position: 'absolute',
+                      left: '100%',
+                      top: '50%',
+                      width: halfGap,
+                      height: '2px',
+                      backgroundColor: lineColor,
+                      transform: 'translateY(-50%)',
+                      pointerEvents: 'none'
+                    }} />
+
+                    {/* Vertical connector joining pair of matches */}
+                    {hasNextRound && sortedMatches.length > 1 && (
+                      <div style={{
+                        position: 'absolute',
+                        left: `calc(100% + ${halfGap})`,
+                        top: isEven ? '50%' : '0',
+                        height: '50%',
+                        width: '2px',
+                        backgroundColor: lineColor,
+                        pointerEvents: 'none'
+                      }} />
+                    )}
+
+                  <div className="glass-card fadeIn" style={{
                     padding: isMobile ? '0.8rem' : '1rem',
                     width: isMobile ? '180px' : '220px',
                     position: 'relative',
@@ -619,13 +671,33 @@ const BracketDetails: React.FC = () => {
                       </div>
                     )}
                   </div>
-                ))}
+                  </div>
+                  );
+                })}
               </div>
             </div>
-          ))}
+            );
+          })}
 
-          <div style={{ flex: 0.5, textAlign: 'center' }}>
-            <div style={{ display: 'inline-block', padding: '2rem', background: 'rgba(0, 242, 254, 0.1)', borderRadius: '20px', border: '2px solid var(--primary)' }}>
+          <div style={{ flex: 0.5, textAlign: 'center', position: 'relative' }}>
+            <div style={{
+              position: 'relative',
+              display: 'inline-block',
+              padding: '2rem',
+              background: 'rgba(0, 242, 254, 0.1)',
+              borderRadius: '20px',
+              border: '2px solid var(--primary)'
+            }}>
+              <div style={{
+                position: 'absolute',
+                right: '100%',
+                top: '50%',
+                width: isMobile ? '1rem' : '2rem',
+                height: '2px',
+                backgroundColor: rounds[maxRound]?.[0]?.winnerId ? 'rgba(0, 242, 254, 0.55)' : 'rgba(255, 255, 255, 0.18)',
+                transform: 'translateY(-50%)',
+                pointerEvents: 'none'
+              }} />
               <Trophy size={48} color="var(--primary)" style={{ marginBottom: '1rem' }} />
               <h4 style={{ margin: 0, opacity: 0.5 }}>Ganador</h4>
               <h2 style={{ margin: '0.5rem 0 0', color: 'var(--primary)' }}>
